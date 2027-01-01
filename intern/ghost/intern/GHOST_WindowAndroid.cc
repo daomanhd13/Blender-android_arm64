@@ -19,7 +19,7 @@ GHOST_WindowAndroid::GHOST_WindowAndroid(int shapeType,void*pSystem,const char *
     m_nativeWindow = nativeWindow;
     setTitle(title);
     setDrawingContextType(GHOST_kDrawingContextTypeOpenGL);
-    setSwapInterval(1);
+    setSwapInterval(0);
 }
 
 GHOST_TSuccess GHOST_WindowAndroid::invalidate()
