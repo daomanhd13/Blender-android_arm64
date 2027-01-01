@@ -656,11 +656,35 @@ void Wm_loop_pre(bContext *C)
 {
     wm_event_do_refresh_wm_and_depsgraph(C);
 }
+#include <stdio.h>
+#include <time.h>
+
+static double slow_now_ms(void)
+{
+  struct timespec t;
+  clock_gettime(CLOCK_MONOTONIC, &t);
+  return t.tv_sec * 1000.0 + t.tv_nsec / 1000000.0;
+}
+
 void Wm_loop(bContext *C)
 {
+    double t0 = slow_now_ms();
     wm_window_process_events(C);
+    double t1 = slow_now_ms();
     wm_event_do_handlers(C);
+    double t2 = slow_now_ms();
     wm_event_do_notifiers(C);
+    double t3 = slow_now_ms();
     WM_window_android_render_scale_check();
     wm_draw_update(C);
+    double t4 = slow_now_ms();
+
+    if (t4 - t0 > 80.0) {
+        FILE *f = fopen("/sdcard/Download/blender-slow.log", "a");
+        if (f) {
+            fprintf(f, "events=%.0f handlers=%.0f notifiers=%.0f draw=%.0f ms\n",
+                    t1 - t0, t2 - t1, t3 - t2, t4 - t3);
+            fclose(f);
+        }
+    }
 }
