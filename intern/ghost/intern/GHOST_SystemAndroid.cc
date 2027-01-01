@@ -138,7 +138,7 @@ static void obl_crash_handler(int sig)
     fprintf(obl_log_fp, "Android PID: %d\n", getpid());
     fprintf(obl_log_fp, "=== END CRASH ===\n");
     fflush(obl_log_fp);
-    fsync(fileno(obl_log_fp));
+   // fsync(fileno(obl_log_fp));
   }
 
   /* Re-raise with default handler. */
@@ -1049,8 +1049,8 @@ bool processButtonEvent(struct android_app *app, AInputEvent *event) {
         toolType != AMOTION_EVENT_TOOL_TYPE_ERASER) {
       pressure = 1.0f;
     }
-    OBL_log("OBL.TOUCH", "action=%d x=%.0f y=%.0f pressure=%.4f size=%.4f tool=%d",
-                        motionaction, msgPosX, msgPosY, pressure, size, toolType);
+    //OBL_log("OBL.TOUCH", "action=%d x=%.0f y=%.0f pressure=%.4f size=%.4f tool=%d",
+    //                    motionaction, msgPosX, msgPosY, pressure, size, toolType);
 
     system->m_x = -1;
     system->m_y = -1;
