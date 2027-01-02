@@ -30,7 +30,7 @@
 #include "GPU_texture.h"
 #include "GPU_uniform_buffer.h"
 #include "GPU_viewport.h"
-
+#include "GPU_state.h"
 #include "DRW_engine.h"
 
 #include "MEM_guardedalloc.h"
@@ -478,7 +478,12 @@ static void gpu_viewport_batch_free(GPUViewport *viewport)
 }
 
 /** \} */
-
+#ifdef __ANDROID__
+  char finish[PROP_VALUE_MAX] = {0};
+  if (__system_property_get("debug.blender.obl_finish", finish) <= 0 || finish[0] != '0') {
+    GPU_finish();
+  }
+#endif
 static void gpu_viewport_draw_colormanaged(GPUViewport *viewport,
                                            int view,
                                            const rctf *rect_pos,
