@@ -40,8 +40,9 @@ static struct {
 } e_data = {false};
 
 /* OBL Android probe. Workbench AA stays off in user preferences; when this
- * probe is on we enable only the cheap one-pass FXAA resolve. Default ON on
- * Android, `setprop debug.blender.obl_fxaa 0` restores plain no-AA for A/B. */
+ * probe is on we enable only the cheap one-pass FXAA resolve. Default OFF: its
+ * GPU_texture_copy() + resolve is suspected of causing grey viewport flashes.
+ * `setprop debug.blender.obl_fxaa 1` turns it back on for A/B. */
 static bool obl_fxaa_enabled(void)
 {
 #ifdef __ANDROID__
@@ -49,7 +50,7 @@ static bool obl_fxaa_enabled(void)
   if (__system_property_get("debug.blender.obl_fxaa", value) > 0 && value[0] != '\0') {
     return atoi(value) != 0;
   }
-  return true;
+  return false;
 #else
   return false;
 #endif
