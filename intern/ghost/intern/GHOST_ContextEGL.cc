@@ -367,7 +367,7 @@ GHOST_TSuccess GHOST_ContextEGL::recreateSurface(EGLNativeWindowType nativeWindo
 
   return GHOST_kSuccess;
 }
-
+/*
 GHOST_TSuccess GHOST_ContextEGL::activateDrawingContext()
 {
   if (m_display) {
@@ -377,7 +377,22 @@ GHOST_TSuccess GHOST_ContextEGL::activateDrawingContext()
   }
   return GHOST_kFailure;
 }
-
+*/
+GHOST_TSuccess GHOST_ContextEGL::activateDrawingContext()
+{
+  if (m_display) {
+    bindAPI(m_api);
+    /* NEW: skip if already current. */
+    if (eglGetCurrentContext() == m_context && eglGetCurrentSurface(EGL_DRAW) == m_surface &&
+        eglGetCurrentSurface(EGL_READ) == m_surface)
+    {
+      return GHOST_kSuccess;
+    }
+    return EGL_CHK(::eglMakeCurrent(m_display, m_surface, m_surface, m_context)) ? GHOST_kSuccess :
+                                                                                   GHOST_kFailure;
+  }
+  return GHOST_kFailure;
+}
 GHOST_TSuccess GHOST_ContextEGL::releaseDrawingContext()
 {
   if (m_display) {
