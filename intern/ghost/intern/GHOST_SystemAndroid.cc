@@ -95,7 +95,7 @@ static void obl_open_log(void)
 }
 
 void OBL_log(const char *tag, const char *fmt, ...)
-{
+{ /*
   pthread_mutex_lock(&obl_log_mutex);
   obl_open_log();
 
@@ -117,6 +117,7 @@ void OBL_log(const char *tag, const char *fmt, ...)
     fsync(fileno(obl_log_fp));
   }
   pthread_mutex_unlock(&obl_log_mutex);
+  */
 }
 
 /* Crash signal handler: writes backtrace to log, then re-raises. */
