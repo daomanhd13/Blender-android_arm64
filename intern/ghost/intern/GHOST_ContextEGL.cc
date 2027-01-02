@@ -251,38 +251,31 @@ GHOST_TSuccess GHOST_ContextEGL::swapBuffers()
    * counts main-loop iterations and can report >100 fps when Blender skips
    * redraws). One line every 2 seconds. */
   {
-    static auto s_last = std::chrono::steady_clock::now();
+        static auto s_last = std::chrono::steady_clock::now();
     static int s_swaps = 0;
-    static double s_swap_ms = 0.0, s_swap_max_ms = 0.0, s_cpu_last = 0.0;
+    static double s_swap_ms = 0.0, s_cpu_last = 0.0;
     s_swaps++;
     const auto now = std::chrono::steady_clock::now();
     const double elapsed = std::chrono::duration<double>(now - s_last).count();
     if (elapsed >= 2.0) {
-      /* CPU time used by this (draw) thread since the last report. */
       struct timespec ts;
       clock_gettime(CLOCK_THREAD_CPUTIME_ID, &ts);
       const double cpu = ts.tv_sec + ts.tv_nsec * 1e-9;
-      const int done = s_swaps > 1 ? s_swaps - 1 : 1; /* The current swap hasn't run yet. */
       __android_log_print(ANDROID_LOG_INFO, "OBL.SWAP",
-                          "%.1f fps (%d swaps in %.2fs) swap avg %.1f ms max %.1f ms, cpu %.0f%%",
-                          (double)s_swaps / elapsed, s_swaps, elapsed,
-                          s_swap_ms / done, s_swap_max_ms,
+                          "%.1f fps, swap %.1f ms, cpu %.0f%%",
+                          s_swaps / elapsed,
+                          s_swap_ms / (s_swaps > 1 ? s_swaps - 1 : 1),
                           100.0 * (cpu - s_cpu_last) / elapsed);
       s_cpu_last = cpu;
-      s_swap_ms = s_swap_max_ms = 0.0;
+      s_swap_ms = 0.0;
       s_last = now;
       s_swaps = 0;
     }
-
     const auto t0 = std::chrono::steady_clock::now();
     const bool ok = EGL_CHK(::eglSwapBuffers(m_display, m_surface));
-    const double ms = std::chrono::duration<double, std::milli>(
-                          std::chrono::steady_clock::now() - t0)
-                          .count();
-    s_swap_ms += ms;
-    if (ms > s_swap_max_ms) {
-      s_swap_max_ms = ms;
-    }
+    s_swap_ms += std::chrono::duration<double, std::milli>(
+                     std::chrono::steady_clock::now() - t0)
+                     .count();
     return ok ? GHOST_kSuccess : GHOST_kFailure;
   }
 #endif
