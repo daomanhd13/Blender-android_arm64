@@ -1,5 +1,5 @@
 name: Build Blender Android ARM64 Static Libs
-
+run-name: "[${{ github.ref_name == 'blender-v3.6-release' && 'STABLE' || 'EXPERIMENT' }}] ${{ github.ref_name }} #${{ github.run_number }}"
 on:
   push:
     branches: [main, master, blender-v3.6-release]
