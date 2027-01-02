@@ -656,11 +656,48 @@ void Wm_loop_pre(bContext *C)
 {
     wm_event_do_refresh_wm_and_depsgraph(C);
 }
+
+
+
+#ifdef __ANDROID__
+#  include <android/log.h>
+#  include <time.h>
+static double obl_now(void)
+{
+  struct timespec t;
+  clock_gettime(CLOCK_MONOTONIC, &t);
+  return t.tv_sec * 1000.0 + t.tv_nsec / 1e6;
+}
+#endif
+
 void Wm_loop(bContext *C)
 {
-    wm_window_process_events(C);
-    wm_event_do_handlers(C);
-    wm_event_do_notifiers(C);
-    WM_window_android_render_scale_check();
-    wm_draw_update(C);
+#ifdef __ANDROID__
+  static double ev, nt, dr, last;
+  const double a = obl_now();
+  wm_window_process_events(C);
+  wm_event_do_handlers(C);
+  const double b = obl_now();
+  wm_event_do_notifiers(C);
+  const double c = obl_now();
+  WM_window_android_render_scale_check();
+  wm_draw_update(C);
+  const double d = obl_now();
+  ev += b - a;
+  nt += c - b;
+  dr += d - c;
+  if (d - last >= 2000.0) {
+    __android_log_print(ANDROID_LOG_INFO, "OBL.LOOP",
+                        "events %.0f ms, update %.0f ms, draw %.0f ms, total %.0f ms",
+                        ev, nt, dr, d - last);
+    ev = nt = dr = 0.0;
+    last = d;
+  }
+#else
+  wm_window_process_events(C);
+  wm_event_do_handlers(C);
+  wm_event_do_notifiers(C);
+  WM_window_android_render_scale_check();
+  wm_draw_update(C);
+#endif
 }
