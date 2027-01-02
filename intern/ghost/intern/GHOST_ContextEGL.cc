@@ -253,30 +253,16 @@ GHOST_TSuccess GHOST_ContextEGL::swapBuffers()
   {
         static auto s_last = std::chrono::steady_clock::now();
     static int s_swaps = 0;
-    static double s_swap_ms = 0.0, s_cpu_last = 0.0;
     s_swaps++;
     const auto now = std::chrono::steady_clock::now();
     const double elapsed = std::chrono::duration<double>(now - s_last).count();
     if (elapsed >= 2.0) {
-      struct timespec ts;
-      clock_gettime(CLOCK_THREAD_CPUTIME_ID, &ts);
-      const double cpu = ts.tv_sec + ts.tv_nsec * 1e-9;
       __android_log_print(ANDROID_LOG_INFO, "OBL.SWAP",
-                          "%.1f fps, swap %.1f ms, cpu %.0f%%",
-                          s_swaps / elapsed,
-                          s_swap_ms / (s_swaps > 1 ? s_swaps - 1 : 1),
-                          100.0 * (cpu - s_cpu_last) / elapsed);
-      s_cpu_last = cpu;
-      s_swap_ms = 0.0;
+                          "%.1f fps (%d swaps in %.2fs)",
+                          (double)s_swaps / elapsed, s_swaps, elapsed);
       s_last = now;
       s_swaps = 0;
     }
-    const auto t0 = std::chrono::steady_clock::now();
-    const bool ok = EGL_CHK(::eglSwapBuffers(m_display, m_surface));
-    s_swap_ms += std::chrono::duration<double, std::milli>(
-                     std::chrono::steady_clock::now() - t0)
-                     .count();
-    return ok ? GHOST_kSuccess : GHOST_kFailure;
   }
 #endif
   return EGL_CHK(::eglSwapBuffers(m_display, m_surface)) ? GHOST_kSuccess : GHOST_kFailure;
