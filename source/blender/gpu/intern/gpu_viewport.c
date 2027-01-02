@@ -478,12 +478,7 @@ static void gpu_viewport_batch_free(GPUViewport *viewport)
 }
 
 /** \} */
-#ifdef __ANDROID__
-  char finish[PROP_VALUE_MAX] = {0};
-  if (__system_property_get("debug.blender.obl_finish", finish) <= 0 || finish[0] != '0') {
-    GPU_finish();
-  }
-#endif
+
 static void gpu_viewport_draw_colormanaged(GPUViewport *viewport,
                                            int view,
                                            const rctf *rect_pos,
@@ -523,6 +518,12 @@ static void gpu_viewport_draw_colormanaged(GPUViewport *viewport,
     GPU_batch_uniform_1i(batch, "display_transform", display_colorspace);
   }
 
+#ifdef __ANDROID__
+  char finish[PROP_VALUE_MAX] = {0};
+  if (__system_property_get("debug.blender.obl_finish", finish) <= 0 || finish[0] != '0') {
+    GPU_finish();
+  }
+#endif
   GPU_texture_bind(color, 0);
   GPU_texture_bind(color_overlay, 1);
   GPU_batch_draw(batch);
